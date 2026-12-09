@@ -44,5 +44,69 @@ Potencias y calores del caso base: Ẇ_C1 = 0,937 kW, Ẇ_C2 = 7,288 kW, Q̇_HX 
 
 *Declaración de IA: este esquema fue elaborado con IA (Claude Sonnet 5.5), mediante código (`esquema_fisico.py`), con los valores de la simulación DWSIM.*
 
+# Resultados y conclusiones
+
+## 1. Caso base
+
+La simulación DWSIM sin oleaje, con BOG constante de 182,5 kg/h (0,0507 kg/s), da:
+
+
+-Potencia de C-1 : 0,937 kW 
+-Potencia de C-2 : 7,288 kW 
+-Potencia total de compresión : 8,23 kW 
+-Calor retirado por CL-1 : 22,49 kW 
+-Consumo específico : 45,07 kWh/t de CO₂ 
+-Energía en 12 h : 98,7 kWh 
+
+Para el estanque, el modelo da un calor de reposo de 14,26 kW, una tasa de evaporación de 0,116 %/día (con 3.750 m³ y 98 % de llenado) y un coeficiente global U = 0,221 W/m²K. Sin oleaje, la presión se mantiene en 20 bar.
+
+## 2. Caso nuevo: oleaje (planta resuelta en DWSIM)
+
+Resultados de las 72 corridas de DWSIM (una cada 10 min, durante 12 h), comparados con el caso base:
+
+| Variable | Base | Promedio con oleaje | Δ promedio [%] 
+
+| BOG [kg/h] | 182,52 | 216,91 | +18,8 
+| Potencia total [kW] | 8,23 | 9,78 |  +18,8 |
+| Potencia C-1 [kW] | 0,94 | 1,11 | +18,9 
+| Potencia C-2 [kW] | 7,29 | 8,66 | +18,8 
+| Calor del condensador [kW] | 22,49 | 26,73 | +18,8 
+
+En las 12 h, la energía de compresión pasa de 98,7 a 117,3 kWh (+18,6 kWh, +18,8 %) y el BOG evaporado, de 2.190 a 2.603 kg. El pico de BOG ocurre a las 5,83 h. 
+
+La diferencia entre el BOG medio del estanque (217,08 kg/h) y el de DWSIM (216,91 kg/h) es de 0,1 % y se debe a que DWSIM muestrea la serie cada 10 min.
+
+## 4. Interpretación
+
+**El BOG sube en proporción al calor.** El calor extra medio esperado es 20 % de los 14,26 kW de reposo, es decir, 2,85 kW. Si todo se evapora, equivale a 2,85/281,3 = 0,0101 kg/s = 36,5 kg/h, cercano al aumento observado de 34,4 kg/h (+18,8 %); la diferencia es propia de la realización aleatoria. Como la presión casi no cambia con propano variable (20,06 bar de máximo), el calor extra se extrae como BOG y no se acumula en el estanque.
+
+**La potencia sigue al BOG.** Todas las corrientes escalan con el BOG, mientras las presiones y temperaturas de operación se mantienen. Por eso cada compresor trabaja en el mismo punto termodinámico y la energía por tonelada de CO₂ es la misma (45,07 kWh/t). El oleaje no empeora la eficiencia, y lo que cambia es la cantidad de energía y la carga de los equipos.
+
+
+## 5. Conclusiones
+
+1. Con una intensidad de oleaje de +20 % de calor en promedio, el BOG medio aumenta 18,8 % (182,5 → 216,9 kg/h) y su pico 37,7 % (251,4 kg/h), en 12 h de simulación.
+2. La potencia de compresión y el calor del condensador aumentan lo mismo: 8,23 → 9,78 kW de promedio (11,33 kW de pico), con 18,6 kWh extra en 12 h.
+3. El consumo específico se mantiene en 45,07 kWh/t de CO₂: el oleaje aumenta la demanda de la planta, pero no empeora su eficiencia.
+4. Los equipos deben dimensionarse para el pico y no para el promedio: el pico es entre +38 % y +45 % del caso base, según la resolución temporal y la realización.
+
+
+## 6. Limitaciones
+
+- La intensidad del oleaje (+20 %), la forma de los pulsos y los tiempos τ_e y τ_c son supuestos de escenario, sin calibración con mediciones. Ensayos en recipientes pequeños reportan aumentos de 30 % a 93 % [8], que no se pueden trasladar directamente a un estanque de esta escala.
+- El volumen (3.750 m³), el llenado (98 %) y la tasa de evaporación son estimaciones.
+- La respuesta de la presión depende del modelo de transferencia entre líquido y vapor. Solo se acotó entre los dos extremos.
+- La planta se trata como cuasi-estacionaria, y se resolvió cada 10 min.
+- La eficiencia de los compresores (75 %) se mantiene constante, aunque en la práctica varía con la carga.
+- Es CO₂ puro, sin impurezas, y la temperatura ambiente es constante.
+
+## 7. Trabajo futuro
+
+- Calibrar la intensidad y el espectro del oleaje con datos de un buque o con simulaciones de sloshing (por ejemplo, de dinámica de fluidos computacional).
+- Incorporar la termodinámica no homogénea del estanque (estratificación y transferencia de calor entre fases) para reducir el rango de presión.
+- Usar el modo dinámico de DWSIM para incluir los transitorios de la planta y probar estrategias de control.
+- Evaluar el efecto de impurezas como el N₂ y de otras presiones de transporte (por ejemplo, 7–8 bar [3]).
+- Aplicar el método a un estanque de hidrógeno líquido, donde la autopresurización es más crítica [4].
+
 
 
