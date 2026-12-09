@@ -15,7 +15,7 @@ La relicuefacción consume energía (aquí ~45 kWh por tonelada de CO₂ devuelt
 
 * Modificación: Se agregó al modelo un calor adicional por oleaje, como pulsos aleatorios que se suman al calor de reposo del estanque. El calor pasa por un modelo dinámico del espacio de vapor del estanque, que entrega el flujo de BOG resultante. Ese flujo se aplica a la simulación de la planta en DWSIM, y el refrigerante sigue al BOG. El caso base es el mismo flowsheet con BOG constante.
 
-*Resultado principal:  La demanda de potencia y de remoción de calor sigue al BOG (+18,8 % promedio, +37,7 % pico en 12 h; 18,6 kWh extra), mientras que la energía por tonelada no cambia. Si el refrigerante se mantuviera fijo, el intercambiador HX-1 solo admitiría ~4 % más de BOG que el caso base, por lo que el estanque se presurizaría.
+* Resultado principal:  La demanda de potencia y de remoción de calor sigue al BOG (+18,8 % promedio, +37,7 % pico en 12 h; 18,6 kWh extra), mientras que la energía por tonelada no cambia. Si el refrigerante se mantuviera fijo, el intercambiador HX-1 solo admitiría ~4 % más de BOG que el caso base, por lo que el estanque se presurizaría.
 
 ## 3. Contenido del repositorio
 
@@ -24,37 +24,14 @@ La relicuefacción consume energía (aquí ~45 kWh por tonelada de CO₂ devuelt
 - [`resultados.md`](resultados.md): comparación caso base vs caso nuevo, conclusiones.
 
 | Archivo | Contenido |
-|---|---|
 | `dwsim/Primera_sim.dwxmz` | Simulación estacionaria de la planta (caso base) |
-| `dwsim/oleaje_en_dwsim.py` | **Modificación:** script que aplica el BOG con oleaje en DWSIM |
-| `src/parametros.py` | Datos de DWSIM, estimaciones y supuestos |
-| `src/estanque.py` | Modelo dinámico del estanque |
-| `src/oleaje.py` | **Modificación:** pulsos aleatorios de calor |
-| `src/planta.py` | Indicadores de desempeño |
-| `caso_base.py`, `caso_nuevo.py` | Caso base y caso con oleaje (modelo del estanque) |
-| `verificacion.py`, `verificacion_numerica.py`, `cota_homogenea.py` | Verificación del código |
+| `dwsim/Simulacion_oleaje.dwxmz` | Simulación con oleaje incluido |
+| `dwsim/oleaje_en_dwsim.py` | Script que aplica el BOG con oleaje en DWSIM |
 | `datos/resultados_oleaje_dwsim.csv` | Resultados de DWSIM con oleaje |
-| `oleaje_analisis.ipynb` | Post-proceso: verificación, tabla y figuras (solo imprime) |
-| `esquema_fisico.py`, `figuras/` | Esquema físico y figuras |
+| `oleaje_analisis.ipynb` | Post-proceso: verificación, tabla y figuras |
 
 ## 4. Cómo ejecutar
 
-Requiere Python 3.10 o superior y DWSIM (versión con Script Manager) para el paso 5.
-
-```bash
-pip install -r requirements.txt
-python caso_base.py              # 1. caso base (modelo del estanque)
-python verificacion.py           # 2. balances de la simulación DWSIM
-python caso_nuevo.py             # 3. caso con oleaje: resultados/comparacion.png y tabla.md
-python verificacion_numerica.py  # 4. solución analítica, balance, paso de tiempo y semillas
-python cota_homogenea.py         #    cota inferior del alza de presión
-python generar_script_dwsim.py   # 5. genera dwsim/oleaje_en_dwsim.py
-python esquema_fisico.py         #    figuras/esquema_fisico.png
-```
-
-**Caso base en DWSIM:** abrir `dwsim/Primera_sim.dwxmz` y resolver.
-**Caso nuevo en DWSIM:** guardar una copia, abrir la pestaña *Script Manager*, crear un script con el intérprete IronPython, pegar `dwsim/oleaje_en_dwsim.py` y ejecutar. Genera `resultados_oleaje_dwsim.csv` (72 filas); el que se usó aquí está en `datos/`.
-**Figura 1 y tablas:** abrir `oleaje_analisis.ipynb` (en Colab o Jupyter). El notebook no descarga ni guarda archivos: imprime las tablas y muestra las figuras. Con la URL "raw" del CSV en la celda 2 no necesita subir nada.
 
 ## Referencias
 
