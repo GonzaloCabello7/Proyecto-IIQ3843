@@ -19,9 +19,7 @@ La relicuefacción consume energía (aquí ~45 kWh por tonelada de CO₂ devuelt
 
 ## 3. Contenido del repositorio
 
-modelo.md : modelo físico, esquema físico y modelo matemático.
-metodos_numericos.md : métodos numéricos, estabilidad y verificación.
-resultados.md : comparación caso base vs caso nuevo, conclusiones.
+modelo.md : modelo físico, esquema físico y modelo matemático. Métodos numéricos, análisis e interpretación de resultados y conclusiones.
 
 
 dwsim/Primera_sim.dwxmz : Simulación estacionaria de la planta (caso base) |
