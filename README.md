@@ -30,6 +30,9 @@ oleaje_analisis.ipynb : Post-proceso: verificación, tabla y figuras
 
 ## 4. Cómo ejecutar
 
+-Correr archivo primera sim.dwxmz en dwsim para ver el caso base (85% lenado, 20 bar).
+-Correr simulación_oleaje.dwxmz en dwsim, que ya está cargado con el código oleaje_en_dwsim.py para incorporar el oleaje a la entrada. Esto crea un archivo csv resultados_oleaje_dwsim.csv con los resultados.
+-Correr oleaje_analisis.ipynb junto con el csv para comparar ambos casos.
 
 ## Referencias
 
