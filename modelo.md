@@ -28,14 +28,13 @@ Potencias y calores del caso base: Ẇ_C1 = 0,937 kW, Ẇ_C2 = 7,288 kW, Q̇_HX 
 
 
 -La geometría es la de un cilindro horizontal con cabezales hemisféricos, de 11,4 m de diámetro. Es la geometría de un estanque de CO₂ de 3.500 m³ en un estudio de sloshing [9]. 
-| S3 | El volumen (3.750 m³), el llenado (98 %) y la tasa de evaporación (0,116 %/día) son **estimaciones**. | 3.750 m³ es el volumen de cada estanque de los buques de Northern Lights [6]; 98 % es el límite de llenado por defecto del código IGC [10]; la tasa resultante se compara con 0,12–0,15 %/día de la literatura [7]. |
-| S4 | El líquido se mantiene a T_sat (isotérmico) y el vapor está saturado. | En 12 h, el calor extra es pequeño frente a la masa de líquido (3.783 t), por lo que su temperatura casi no cambia. |
-| S5 | La presión se rige solo por el balance del espacio de vapor, sin condensación en la interfase ni estratificación. | Es una cota superior del alza de presión. El modelo homogéneo (líquido y vapor en equilibrio) da la cota inferior; se comparan en `resultados.md` [4]. |
-| S6 | El calor ambiente Q̇_amb es constante (T_amb = 25 °C). | Se calibra con el BOG del caso base: Q̇_amb = ṁ_BOG,0 · h_fg = 14,26 kW (flujo de 9,8 W/m² sobre 1.452 m², U = 0,221 W/m²K). |
-| S7 | La planta es **cuasi-estacionaria**: en cada instante se resuelve en estado estacionario con el BOG de ese instante. | El estanque, con τ_c = 10 min, filtra las variaciones rápidas del oleaje; se supone que la planta responde más rápido que eso. |
-| S8 | El propano **sigue al BOG** (flujo proporcional). | Es la forma de operar sin limitar la capacidad; se compara con el caso de propano fijo. |
-| S9 | CO₂ puro, sin N₂ ni otras impurezas. | Es la composición del caso base y simplifica el equilibrio de fases. |
-| S10 | Los tiempos τ_e = 60 s y τ_c = 600 s, y la intensidad del oleaje (+20 % de calor en promedio), son **supuestos** de escenario. | No se dispone de mediciones; se analiza la sensibilidad del resultado en `metodos_numericos.md`. |
+
+-El volumen (3.750 m³), el llenado (98 %) y la tasa de evaporación (0,116 %/día) son estimaciones. | 3.750 m³ es el volumen de cada estanque de los buques de Northern Lights [6]; 98 % es el límite de llenado por defecto del código IGC [10]; la tasa resultante se compara con 0,12–0,15 %/día de la literatura [7]. |
+
+-El líquido se mantiene a T_sat (isotérmico) y el vapor está saturado. En 12 h, el calor extra es pequeño frente a la masa de líquido (3.783 t), por lo que su temperatura casi no cambia.
+
+- CO₂ puro, sin N₂ ni otras impurezas. | Es la composición del caso base y simplifica el equilibrio de fases. |
+
 
 ## 2. Esquema físico
 
@@ -45,87 +44,5 @@ Potencias y calores del caso base: Ẇ_C1 = 0,937 kW, Ẇ_C2 = 7,288 kW, Q̇_HX 
 
 *Declaración de IA: este esquema fue elaborado con IA (Claude Sonnet 5.5), mediante código (`esquema_fisico.py`), con los valores de la simulación DWSIM.*
 
-## 3. Modelo matemático
-
-### 3.1 Nomenclatura
-
-| Símbolo | Descripción | Valor | Unidad |
-|---|---|---|---|
-| ṁ_BOG | flujo de BOG enviado a la planta | 0,0507 (base) | kg/s |
-| ṁ_evap | flujo de evaporación en el estanque | | kg/s |
-| ṁ_LCO2 | flujo de líquido devuelto al estanque | | kg/s |
-| P, P₀ | presión del estanque, y su valor nominal | 20 | bar |
-| Q̇_amb | calor de reposo por la aislación | 14,26 | kW |
-| Q̇_olas(t) | calor extra por oleaje | | kW |
-| Q̇(t) | calor total al estanque | | kW |
-| h_fg | calor latente a P₀ | 281,3 | kJ/kg |
-| V_gas | volumen de vapor | 75 | m³ |
-| C | capacidad del espacio de vapor | 2,08·10⁻³ | kg/Pa |
-| τ_e, τ_c | retardo de evaporación; constante del control de presión | 60; 600 | s |
-| ṁ_max | máximo BOG que acepta la planta | 1,5·ṁ_BOG,0 | kg/s |
-| ε | intensidad media del oleaje | 0,20 | – |
-| Δ̄, d̄ | tiempo medio entre pulsos; duración media del pulso | 120; 60 | s |
-| h, s | entalpía y entropía específicas | | kJ/kg; kJ/kg·K |
-| Ẇ, η_ad | potencia de compresión; eficiencia adiabática | η_ad = 0,75 | kW; – |
-| Q̇_HX, Q̇_cond | calor en HX-1; calor retirado por CL-1 | 15,20; 22,49 | kW |
-
-### 3.2 Estanque (ecuaciones de conservación)
-
-Calor total, con el calor de reposo calibrado en el caso base:
-
-$$\dot Q(t)=\dot Q_{amb}+\dot Q_{olas}(t),\qquad \dot Q_{amb}=\dot m_{BOG,0}\,h_{fg}\tag{1}$$
-
-Evaporación, con retardo de primer orden:
-
-$$\tau_e\,\frac{d\dot m_{evap}}{dt}=\frac{\dot Q(t)}{h_{fg}}-\dot m_{evap}\tag{2}$$
-
-Balance de masa del espacio de vapor, con la capacidad evaluada en saturación:
-
-$$C\,\frac{dP}{dt}=\dot m_{evap}-\dot m_{BOG},\qquad C=V_{gas}\left.\frac{d\rho_v}{dP}\right|_{sat}\tag{3}$$
-
-Ecuación constitutiva de la extracción (control proporcional, acotado):
-
-$$\dot m_{BOG}=\min\Big\{\max\Big[\dot m_{BOG,0}+\frac{C}{\tau_c}\,(P-P_0),\,0\Big],\,\dot m_{max}\Big\}\tag{4}$$
-
-Condiciones iniciales: P(0) = P₀ y ṁ_evap(0) = ṁ_BOG(0) = ṁ_BOG,0. En el caso base, Q̇_olas = 0 y el sistema permanece en estado estacionario.
-
-### 3.3 Oleaje (pulsos aleatorios)
-
-$$\dot Q_{olas}(t)=\varepsilon\,\dot Q_{amb}\,\frac{s(t)}{\bar s},\qquad s(t)=\sum_i a_i\,\sin\!\Big(\pi\,\frac{t-t_i}{d_i}\Big)\,\mathbb{1}[t_i\le t<t_i+d_i]\tag{5}$$
-
-- Llegadas: t_{i+1} − t_i ~ Exponencial(media Δ̄ = 120 s), es decir, un proceso de Poisson.
-- Duraciones: d_i ~ Lognormal, con media d̄ = 60 s y dispersión σ = 0,5 (mínimo de 10 s).
-- Amplitudes: a_i ~ Uniforme(0, 2), con media 1.
-- Normalización: s̄ = d̄ · (2/π) / Δ̄, el valor esperado de s(t), de modo que el calor extra medio esperado es ε · Q̇_amb = 20 % del calor de reposo. En una realización dada el promedio varía en torno a ese valor.
-
-### 3.4 Planta de relicuefacción (balances por equipo, resueltos en DWSIM)
-
-Para un flujo ṁ_BOG dado, cada equipo cumple:
-
-- **Mezcla MIX-1:** ṁ₃ = ṁ_BOG + ṁ₁₅ y ṁ₃h₃ = ṁ_BOG·h_BOG + ṁ₁₅·h₁₅.
-- **Compresores (i = 1, 2):** Ẇ = ṁ (h_sal − h_ent), con η_ad = (h_sal,s − h_ent)/(h_sal − h_ent) y h_sal,s = h(P_sal, s_ent). Aquí η_ad = 0,75.
-- **Intercambiador HX-1:** Q̇_HX = ṁ_CO₂ (h₅ − h₇) = ṁ_C₃H₈ (h₁₂ − h₁₀), con T₇ = 259,15 K especificada.
-- **Válvulas:** expansión isoentálpica, h_sal = h_ent, con presión de salida especificada (20 bar en VALVE-1 y 2,5 bar en VALVE-2).
-- **Separador V-1:** ṁ₉ = ṁ_LCO2 + ṁ₁₃, con balance de energía adiabático y equilibrio líquido-vapor a 20 bar.
-- **Condensador CL-1:** Q̇_cond = ṁ_C₃H₈ (h₁₈ − h₁₇), con salida de líquido saturado a 15 bar.
-- **Reciclos:** ṁ₁₅ = ṁ₁₃ (R-1) y ṁ₁₆ = ṁ₁₂ (R-2) al converger.
-
-Las propiedades termodinámicas (h, s, ρ y equilibrio de fases) se calculan con CoolProp [12].
-
-Balances globales usados para verificar el resultado:
-
-$$\dot m_{LCO2}\approx\dot m_{BOG},\qquad \dot m_{BOG}\,(h_{BOG}-h_{LCO2})=\dot Q_{HX}-\dot W_{C1},\qquad \dot Q_{cond}=\dot Q_{HX}+\dot W_{C2}\tag{6}$$
-
-Indicador de desempeño (consumo específico de energía):
-
-$$SEC=\frac{\dot W_{C1}+\dot W_{C2}}{\dot m_{LCO2}}\quad[\text{kWh/t de CO}_2]\tag{7}$$
-
-### 3.5 Acoplamiento entre el estanque y la planta
-
-En cada instante, ṁ_BOG de la ecuación (4) se aplica como corriente BOG_IN. El refrigerante sigue al BOG (S8):
-
-$$\dot m_{16}=\dot m_{16,0}\,\frac{\dot m_{BOG}}{\dot m_{BOG,0}},\qquad \dot m_{15}=\dot m_{15,0}\,\frac{\dot m_{BOG}}{\dot m_{BOG,0}}\tag{8}$$
-
-Con esto todas las corrientes escalan con ṁ_BOG, por lo que Ẇ y Q̇ son proporcionales al BOG y el SEC es constante. Para el caso de propano fijo, se limita ṁ_max al flujo que `HX-1` admite con 0,064 kg/s de propano: 190 kg/h (+4,1 %).
 
 
