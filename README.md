@@ -19,16 +19,16 @@ La relicuefacción consume energía (aquí ~45 kWh por tonelada de CO₂ devuelt
 
 ## 3. Contenido del repositorio
 
-- [`modelo.md`](modelo.md): modelo físico, esquema físico y modelo matemático.
-- [`metodos_numericos.md`](metodos_numericos.md): métodos numéricos, estabilidad y verificación.
-- [`resultados.md`](resultados.md): comparación caso base vs caso nuevo, conclusiones.
+modelo.md : modelo físico, esquema físico y modelo matemático.
+metodos_numericos.md : métodos numéricos, estabilidad y verificación.
+resultados.md : comparación caso base vs caso nuevo, conclusiones.
 
-| Archivo | Contenido |
-| `dwsim/Primera_sim.dwxmz` | Simulación estacionaria de la planta (caso base) |
-| `dwsim/Simulacion_oleaje.dwxmz` | Simulación con oleaje incluido |
-| `dwsim/oleaje_en_dwsim.py` | Script que aplica el BOG con oleaje en DWSIM |
-| `datos/resultados_oleaje_dwsim.csv` | Resultados de DWSIM con oleaje |
-| `oleaje_analisis.ipynb` | Post-proceso: verificación, tabla y figuras |
+
+dwsim/Primera_sim.dwxmz : Simulación estacionaria de la planta (caso base) |
+dwsim/Simulacion_oleaje.dwxmz : Simulación con oleaje incluido |
+dwsim/oleaje_en_dwsim.py : Script que aplica el BOG con oleaje en DWSIM |
+datos/resultados_oleaje_dwsim.csv : Resultados de DWSIM con oleaje |
+oleaje_analisis.ipynb : Post-proceso: verificación, tabla y figuras 
 
 ## 4. Cómo ejecutar
 
